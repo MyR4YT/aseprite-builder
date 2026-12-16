@@ -32,7 +32,7 @@ jobs:
 
       - name: Download Skia (Linux)
         run: |
-          wget https://github.com/aseprite/skia/releases/download/m102-861e4743af/Skia-Linux-Release-x64-libstdc++.zip
+          wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64-libstdc++.zip
           unzip Skia-Linux-Release-x64-libstdc++.zip -d skia
 
       - name: Configure Build
@@ -48,6 +48,7 @@ jobs:
             -DLAF_BACKEND=skia \
             -DSKIA_DIR=$GITHUB_WORKSPACE/skia \
             -DSKIA_LIBRARY_DIR=$GITHUB_WORKSPACE/skia/out/Release-x64 \
+            -DSKIA_LIBRARY=$GITHUB_WORKSPACE/skia/out/Release-x64/libskia.a \
             -DENABLE_UPDATER=OFF \
             -DENABLE_TESTS=OFF \
             $GITHUB_WORKSPACE/aseprite
@@ -72,10 +73,11 @@ jobs:
           mkdir -p aseprite_deb/usr/bin
           mkdir -p aseprite_deb/usr/share/applications
           mkdir -p aseprite_deb/DEBIAN
+          chmod 0755 aseprite_deb/DEBIAN
           
-          cp -r build/bin/* aseprite_deb/opt/aseprite/
+          cp -a build/bin/. aseprite_deb/opt/aseprite/
           
-          ln -s /opt/aseprite/aseprite aseprite_deb/usr/bin/aseprite
+          ln -sf /opt/aseprite/aseprite aseprite_deb/usr/bin/aseprite
           
           cat <<EOF > aseprite_deb/DEBIAN/control
           Package: aseprite
