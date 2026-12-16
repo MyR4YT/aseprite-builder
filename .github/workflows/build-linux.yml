@@ -32,8 +32,13 @@ jobs:
 
       - name: Download Skia (Linux)
         run: |
-          wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64-libstdc++.zip
-          unzip Skia-Linux-Release-x64-libstdc++.zip -d skia
+          SKIA_URL=$(grep -oE 'https://github.com/aseprite/skia/releases/download/[^ )]+Skia-Linux-Release-x64[^ )]*\.zip' aseprite/INSTALL.md | head -n 1)
+          if [ -z "$SKIA_URL" ]; then
+            SKIA_URL="https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip"
+          fi
+          echo "Downloading Skia from: $SKIA_URL"
+          wget -O skia.zip "$SKIA_URL"
+          unzip skia.zip -d skia
 
       - name: Configure Build
         run: |
